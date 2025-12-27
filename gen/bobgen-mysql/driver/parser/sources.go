@@ -28,7 +28,7 @@ func (v *visitor) addSourcesFromWithClause(ctx mysqlparser.IWithClauseContext) {
 		}
 
 		source := QuerySource{
-			Name:    v.GetName(cte.CteName()),
+			Name:    getUIDName(cte.CteName().Uid()),
 			Columns: columns,
 			CTE:     true,
 		}
@@ -36,7 +36,7 @@ func (v *visitor) addSourcesFromWithClause(ctx mysqlparser.IWithClauseContext) {
 		columnNames := cte.AllCteColumnName()
 		if len(columnNames) == 0 {
 			v.Sources = append(v.Sources, source)
-			return
+			continue
 		}
 
 		if len(columnNames) != len(source.Columns) {
@@ -45,7 +45,7 @@ func (v *visitor) addSourcesFromWithClause(ctx mysqlparser.IWithClauseContext) {
 		}
 
 		for i, column := range columnNames {
-			source.Columns[i].Name = v.GetName(column)
+			source.Columns[i].Name = getUIDName(column.Uid())
 		}
 
 		v.Sources = append(v.Sources, source)
@@ -196,7 +196,11 @@ func (v *visitor) getSourceFromTableName(ctx mysqlparser.ITableNameContext) Quer
 	// do this ONLY if no schema is provided
 	for _, source := range v.Sources {
 		if source.Name == tableName {
-			return source
+			// When a CTE is used in FROM clause, clear the CTE flag
+			// so its columns are included in star expansion
+			result := source
+			result.CTE = false
+			return result
 		}
 	}
 

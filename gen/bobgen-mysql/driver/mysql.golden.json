@@ -3030,6 +3030,60 @@
 			"path": "./queries",
 			"files": [
 				{
+					"path": "queries/cte.sql",
+					"queries": [
+						{
+							"type": 1,
+							"name": "SimpleCTE",
+							"raw": "WITH `user_ids` AS (SELECT `id` FROM `users`)\nSELECT `user_ids`.`id` FROM `user_ids`",
+							"config": {
+								"result_type_one": "",
+								"result_type_all": "",
+								"result_type_transformer": ""
+							},
+							"columns": [
+								{
+									"name": "id",
+									"db_name": "id",
+									"nullable": false,
+									"type": "int32",
+									"type_limits": []
+								}
+							],
+							"args": [],
+							"mods": "q.AppendCTE(EXPR.subExpr(5, 45))\nq.AppendSelect(EXPR.subExpr(53, 68))\nq.SetTable(EXPR.subExpr(74, 84))\n"
+						},
+						{
+							"type": 1,
+							"name": "MultipleCTEs",
+							"raw": "WITH `user_ids` AS (SELECT `id` FROM `users`),\n     `query_ids` AS (SELECT `id` FROM query)\nSELECT `user_ids`.`id`, `query_ids`.`id` FROM `user_ids` CROSS JOIN `query_ids`",
+							"config": {
+								"result_type_one": "",
+								"result_type_all": "",
+								"result_type_transformer": ""
+							},
+							"columns": [
+								{
+									"name": "id",
+									"db_name": "id",
+									"nullable": false,
+									"type": "int32",
+									"type_limits": []
+								},
+								{
+									"name": "id",
+									"db_name": "id",
+									"nullable": false,
+									"type": "int32",
+									"type_limits": []
+								}
+							],
+							"args": [],
+							"mods": "q.AppendCTE(EXPR.subExpr(5, 45))\nq.AppendCTE(EXPR.subExpr(52, 91))\nq.AppendSelect(EXPR.subExpr(99, 132))\nq.SetTable(EXPR.subExpr(138, 171))\n"
+						}
+					]
+				},
+				{
 					"path": "queries/users.sql",
 					"queries": [
 						{
